@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="term.js"></script>
+<style>
+.frame{width:960px;height:600px;padding:28px}
+.win{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.bar{height:38px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+.bar i{width:12px;height:12px;border-radius:50%;background:#3a3a3a}
+.bar span{margin-left:10px;font:500 12px 'JetBrains Mono';color:var(--text-tertiary)}
+pre{flex:1;padding:18px 20px;font:400 14px/1.62 'JetBrains Mono';color:#cfcfcf;white-space:pre-wrap;overflow:hidden}
+.p{color:var(--haiku)} .c{color:var(--text-primary)}
+.cur{display:inline-block;width:8px;height:16px;background:#cfcfcf;vertical-align:-3px}
+</style></head><body><div class="frame"><div class="card win">
+<div class="bar"><i></i><i></i><i></i><span>~/lyric-pv — bash</span></div><pre id="t"></pre></div></div>
+<script>
+const CPS=34, PAUSE=1.2;
+const plan=[];let t0=0.5;
+for(const [k,s] of L){ if(k=="cmd"){plan.push([k,s,t0]);t0+=s.length/CPS+0.35;} else {plan.push([k,s,t0]);t0+=PAUSE;} }
+function esc(x){return x.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(t){
+  let h="",typing=false;
+  for(const [k,s,a] of plan){
+    if(t<a) break;
+    if(k=="cmd"){const n=Math.min(s.length,Math.floor((t-a)*CPS)); h+=`<span class='p'>$</span> <span class='c'>${esc(s.slice(0,n))}</span>`; if(n<s.length){typing=true;break;} h+="\n";}
+    else h+=esc(s)+"\n";
+  }
+  if(!typing) h+=`<span class='p'>$</span> `;
+  h+=`<span class="cur" style="opacity:${typing||Math.floor(t*2)%2==0?1:0}"></span>`;
+  document.getElementById('t').innerHTML=h;
+}
+render(0);
+</script></body></html>

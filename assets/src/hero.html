@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="i18n.js"></script>
+<style>
+.frame{width:1280px;height:640px;padding:64px 72px;display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center}
+h1{font:800 52px/1.06 Inter;letter-spacing:-.035em;margin:22px 0 20px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--sonnet),var(--fable));-webkit-background-clip:text;color:transparent}
+p.sub{font:400 21px/1.45 Inter;color:var(--text-secondary);max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.stat{padding:36px 36px 30px;position:relative}
+.stat .big{font:700 92px/1 'JetBrains Mono';letter-spacing:-.04em;margin:14px 0 10px}
+.stat .lbl{font:500 18px/1.4 Inter;color:var(--text-primary)}
+.stat .note{font:400 14px/1.5 Inter;color:var(--text-secondary);margin-top:14px}
+.bars{margin-top:26px;display:grid;gap:12px}
+.bar{height:14px;border-radius:4px}
+.row{display:flex;justify-content:space-between;font:500 13px 'JetBrains Mono';color:var(--text-secondary);margin-bottom:5px}
+.row b{color:var(--text-primary);font-weight:500}
+.badge{position:absolute;top:22px;right:22px;font:600 12px 'JetBrains Mono';color:#0b0c0e;background:var(--haiku);padding:5px 9px;border-radius:6px}
+</style></head><body><div class="frame">
+<div>
+  <div class="eyebrow">lyric-pv</div>
+  <h1><span data-ko="가사 파일 + 오디오<br>→ <em>박에 맞는</em><br>글자 모션 영상.">Lyrics file + audio<br>in, <em>on-beat</em> kinetic<br>type video out.</span></h1>
+  <p class="sub" data-ko="줄마다 박에 붙여 나타나고, 글자는 하나씩 들어와요. CPU만 쓰고, 노래는 코드로 만든 합성곡이에요.">Each line lands on a beat, letters arrive one by one. CPU only, tested on generated songs.</p>
+  <div class="chips">
+    <span class="chip"><span class="dot" style="background:var(--sonnet)"></span>LRC / TSV</span>
+    <span class="chip"><span class="dot" style="background:var(--haiku)"></span>beat snap</span>
+    <span class="chip"><span class="dot" style="background:var(--opus)"></span>per-letter <small>timing</small></span>
+    <span class="chip"><span class="dot" style="background:var(--fable)"></span>MP4</span>
+  </div>
+</div>
+<div class="card stat">
+  <span class="badge">MEASURED</span>
+  <div class="eyebrow"><span id="e1"></span></div>
+  <div class="big" id="big"></div>
+  <div class="lbl" data-ko="진짜 박과 줄 첫 프레임의 평균 차이 (60fps, ms)">mean gap between the true beat and a line's first visible frame (60 fps)</div>
+  <div class="bars">
+    <div><div class="row"><span data-ko="손으로 찍은 시각 그대로">timestamps as written</span><b id="r1"></b></div><div class="bar" id="b1" style="background:var(--opus)"></div></div>
+    <div><div class="row"><span data-ko="박에 붙임 (lyric-pv)">snapped to the beat (lyric-pv)</span><b id="r2"></b></div><div class="bar" id="b2" style="background:var(--sonnet)"></div></div>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+</div><script>
+const ko=location.hash==="#ko";
+document.getElementById("e1").textContent=ko?`합성곡 ${D.songs}곡 · 줄 ${D.lines}개`:`${D.songs} songs · ${D.lines} lines`;
+document.getElementById("big").textContent=D.on.toFixed(1)+" ms";
+document.getElementById("r1").textContent=D.off.toFixed(1)+" ms";document.getElementById("r2").textContent=D.on.toFixed(1)+" ms";
+document.getElementById("b1").style.width="100%";document.getElementById("b2").style.width=(D.on/D.off*100)+"%";
+document.getElementById("note").textContent=ko?`손으로 찍은 시각은 ±80ms 흔들림을 넣은 시뮬레이션이에요. 재현: python analysis/evaluate.py`:`Hand-timing jitter of ±80 ms is SIMULATED. Reproduce: python analysis/evaluate.py`;
+</script></body></html>

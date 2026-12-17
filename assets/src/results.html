@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="i18n.js"></script>
+<style>
+.frame{width:1280px;height:720px;padding:48px 56px;display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto 1fr;gap:24px 28px}
+.head{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-end}
+h2{font:800 34px/1.1 Inter;letter-spacing:-.03em}
+.tag{font:600 12px 'JetBrains Mono';color:#0b0c0e;background:var(--fable);padding:5px 9px;border-radius:6px}
+.card{padding:26px 28px;position:relative}
+.cap{font:500 15px/1.4 Inter;color:var(--text-secondary);margin-bottom:14px}
+.plot{position:relative;height:400px;margin-left:44px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gl{position:absolute;left:0;right:0;border-top:1px dashed var(--grid)}
+.gl span{position:absolute;left:-44px;top:-8px;font:400 11px 'JetBrains Mono';color:var(--text-tertiary)}
+.grp{position:absolute;bottom:0;height:100%;display:flex;align-items:flex-end;gap:6px;transform:translateX(-50%)}
+.b{width:46px;border-radius:4px 4px 0 0;position:relative}
+.b i{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:500 12px 'JetBrains Mono';font-style:normal;color:var(--text-primary)}
+.x{position:absolute;bottom:-26px;transform:translateX(-50%);font:500 13px 'JetBrains Mono';color:var(--text-secondary);white-space:nowrap}
+.leg{display:flex;gap:18px;margin-top:40px;font:500 13px Inter;color:var(--text-secondary)}
+.leg .dot{margin-right:7px}
+.kv{display:grid;gap:14px}
+.k{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px}
+.k span{font:500 15px/1.35 Inter;color:var(--text-secondary);max-width:200px}
+.k b{font:700 32px 'JetBrains Mono';letter-spacing:-.03em}
+.warn{margin-top:16px;font:400 14px/1.5 Inter;color:var(--text-secondary);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.warn b{color:var(--sonnet);font-weight:600}
+</style></head><body><div class="frame">
+<div class="head"><h2 data-ko="줄 등장 시점이 진짜 박과 얼마나 다른가">How far a line's first frame is from the true beat</h2><span class="tag">MEASURED · SYNTHETIC</span></div>
+<div class="card"><div class="cap" data-ko="40개 줄, 합성곡 8곡. 평균 절대 오차(ms)와 95번째 백분위, 프레임 속도별">40 lines on 8 generated songs. Mean absolute error and 95th percentile (ms), by frame rate</div>
+  <div class="plot" id="plot"></div>
+  <div class="leg"><span><span class="dot" style="background:var(--opus)"></span><span data-ko="적어 둔 시각 그대로 (±80ms 흔들림은 시뮬레이션)">timestamps as written (±80 ms jitter SIMULATED)</span></span><span><span class="dot" style="background:var(--sonnet)"></span><span data-ko="박에 붙임">snapped to the beat</span></span></div>
+</div>
+<div class="card"><div class="kv" id="kv"></div><div class="warn" id="warn"></div></div>
+</div><script>
+const ko=location.hash==="#ko", pl=document.getElementById("plot"), MAX=160;
+for(const v of [0,40,80,120,160]){pl.insertAdjacentHTML("beforeend",`<div class="gl" style="bottom:${v/MAX*100}%"><span>${v} ms</span></div>`)}
+D.groups.forEach((g,i)=>{
+  const bar=(v,col)=>`<div class="b" style="height:${v/MAX*100}%;background:var(${col})"><i>${v}</i></div>`;
+  const l=(i+.5)/D.groups.length*100;
+  pl.insertAdjacentHTML("beforeend",`<div class="grp" style="left:${l}%">${bar(g.off,"--opus")}${bar(g.on,"--sonnet")}</div><div class="x" style="left:${l}%">${g.label} · ${ko?(g.kind=="mean"?"평균":"95번째"):(g.kind=="mean"?"mean":"p95")}</div>`);
+});
+const rows=[[ko?"1080p, MP4까지":"1080p, encoded to MP4",D.fps1080+" fps"],[ko?"720p, MP4까지":"720p, encoded to MP4",D.fps720+" fps"],[ko?"합성곡 BPM 최대 오차":"max BPM error, 8 songs",D.bpm_err+" BPM"],[ko?"박 위치 평균 오차":"beat position error, mean",D.beat_ms+" ms"]];
+document.getElementById("kv").innerHTML=rows.map(r=>`<div class="k"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+document.getElementById("warn").innerHTML=ko?`<b>한계</b> 프레임 간격이 30fps에서 ${D.q30} ms, 60fps에서 ${D.q60} ms라서 그만큼의 오차는 남아요. 박 감지는 템포가 일정한 곡만 돼요.`:`<b>Limit</b> Frames are discrete, so some error always remains (frame = ${D.q30} ms at 30 fps, ${D.q60} ms at 60 fps). Beat detection assumes a constant tempo.`;
+</script></body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="data.js"></script><script src="i18n.js"></script>
+<style>
+.frame{width:1280px;height:540px;padding:40px 48px;display:grid;grid-template-columns:1fr 1fr;gap:28px;grid-template-rows:auto 1fr}
+.col{display:flex;flex-direction:column;gap:14px}
+.lab{display:flex;align-items:center;gap:12px;font:700 22px Inter}
+.pill{font:600 12px 'JetBrains Mono';padding:5px 9px;border-radius:6px;color:#0b0c0e}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;line-height:0}
+.shot img{width:100%;display:block}
+.cap{font:400 15px/1.5 Inter;color:var(--text-secondary)}
+.cap b{color:var(--text-primary);font-weight:600}
+.num{font:700 30px 'JetBrains Mono';letter-spacing:-.03em}
+</style></head><body><div class="frame">
+<div class="col"><div class="lab"><span class="pill" style="background:var(--opus)" data-ko="전">BEFORE</span><span data-ko="평범한 정지 자막">Plain static lyric frame</span></div>
+  <div class="shot"><img src="ba_before.png"></div>
+  <div class="cap" id="c1"></div></div>
+<div class="col"><div class="lab"><span class="pill" style="background:var(--sonnet)" data-ko="후">AFTER</span><span data-ko="lyric-pv, 같은 줄의 한 프레임">lyric-pv, same line, one frame</span></div>
+  <div class="shot"><img src="ba_after.png"></div>
+  <div class="cap" id="c2"></div></div>
+<script>
+const ko=location.hash==="#ko";
+document.getElementById("c1").innerHTML=ko?`줄 전체가 적어 둔 시각에 한 번에 나타나요. 박과의 평균 차이<br><b class="num">${D.off.toFixed(1)} ms</b>`:`The whole line appears at the time it was written. Mean gap to the true beat:<br><b class="num">${D.off.toFixed(1)} ms</b>`;
+document.getElementById("c2").innerHTML=ko?`글자가 하나씩 들어오고, 강조 단어는 빛나요. 줄은 가장 가까운 박에 붙어서 평균 차이<br><b class="num">${D.on.toFixed(1)} ms</b>`:`Letters arrive one by one and the emphasised word glows. The line snaps to the nearest beat: mean gap<br><b class="num">${D.on.toFixed(1)} ms</b>`;
+</script></div></body></html>
